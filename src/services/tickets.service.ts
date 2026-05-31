@@ -1,14 +1,16 @@
 // src/services/tickets.service.ts
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TicketTier, Seat } from '../types/ticket.types';
 import { MOCK_TICKET_TIERS } from './mockData';
 import { TICKET_TYPES } from '../constants/ticketTypes';
 import { colors } from '../theme/colors';
 
-// Genera un mapa de asientos para un evento
+const STORAGE_KEY = '@ticketmaster:tiers';
+
 const generateSeats = (eventId: string): Seat[] => {
   const seats: Seat[] = [];
   const sections = ['A', 'B', 'C', 'D'];
-  const occupiedRatio = 0.35; // 35% ocupados aleatoriamente
+  const occupiedRatio = 0.35;
 
   sections.forEach(section => {
     for (let row = 1; row <= 8; row++) {
@@ -37,15 +39,37 @@ const DEFAULT_TIERS: TicketTier[] = [
 ];
 
 const seatsCache: Record<string, Seat[]> = {};
-const tiersCache: Record<string, TicketTier[]> = { ...MOCK_TICKET_TIERS };
+let tiersCache: Record<string, TicketTier[]> | null = null;
+
+const ensureLoaded = async () => {
+  if (tiersCache) return;
+  try {
+    const stored = await AsyncStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      tiersCache = JSON.parse(stored);
+    } else {
+      tiersCache = { ...MOCK_TICKET_TIERS };
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tiersCache));
+    }
+  } catch {
+    tiersCache = { ...MOCK_TICKET_TIERS };
+  }
+};
+
+const persist = async () => {
+  if (tiersCache) {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(tiersCache));
+  }
+};
 
 export const ticketsService = {
   async getTiersForEvent(eventId: string): Promise<TicketTier[]> {
-    await new Promise(r => setTimeout(r, 400));
-    if (!tiersCache[eventId]) {
-      tiersCache[eventId] = DEFAULT_TIERS.map(t => ({ ...t, availability: Math.floor(t.availability * (0.7 + Math.random() * 0.3)) }));
+    await ensureLoaded();
+    if (!tiersCache![eventId]) {
+      tiersCache![eventId] = DEFAULT_TIERS.map(t => ({ ...t, availability: Math.floor(t.availability * (0.7 + Math.random() * 0.3)) }));
+      await persist();
     }
-    return [...tiersCache[eventId]];
+    return [...tiersCache![eventId]];
   },
 
   async getSeatsForEvent(eventId: string): Promise<Seat[]> {
