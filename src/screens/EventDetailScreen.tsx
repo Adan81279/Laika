@@ -1,7 +1,6 @@
-// src/screens/EventDetailScreen.tsx
 import React, { useEffect, useState, useContext } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, ActivityIndicator, Modal,
+  View, Text, ScrollView, StyleSheet, ActivityIndicator, Modal, TouchableOpacity,
 } from 'react-native';
 import { AccessibilityContext } from '../context/AccessibilityContext';
 import { useAuth } from '../hooks/useAuth';
