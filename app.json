@@ -30,7 +30,8 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-screen-orientation"
+      "expo-screen-orientation",
+      "expo-font"
     ]
   }
 }

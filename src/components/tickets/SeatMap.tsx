@@ -22,6 +22,7 @@ export const SeatMap: React.FC<SeatMapProps> = ({
 
   // Agrupar por fila
   const rows: Record<string, Seat[]> = {};
+  
   seats.forEach(seat => {
     if (!rows[seat.row]) rows[seat.row] = [];
     rows[seat.row].push(seat);
