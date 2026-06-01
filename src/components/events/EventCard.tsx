@@ -1,4 +1,3 @@
-// src/components/events/EventCard.tsx
 import React, { useContext } from 'react';
 import {
   View, Text, Image, TouchableOpacity, StyleSheet,

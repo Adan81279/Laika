@@ -1,4 +1,3 @@
-// src/components/tickets/SeatMap.tsx
 import React, { useContext } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
