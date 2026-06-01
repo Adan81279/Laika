@@ -11,3 +11,8 @@ npm-debug.*
 web-build/
 .DS_Store
 *.log
+.gitignore
+.env
+.env.*
+*.tsbuildinfo
+expo-env.d.tsgi
